@@ -233,13 +233,13 @@
 <body>
     <div class="container">
         <div class="top-btns">
-            <button class="tbtn" id="langToggle" onclick="toggleLang()">
+            <button class="tbtn" id="langToggle" onclick="window.app.toggleLang()">
                 <i class="fas fa-globe"></i> <span>AR</span>
             </button>
-            <button class="tbtn sec" id="themeToggle" onclick="toggleTheme()">
+            <button class="tbtn sec" id="themeToggle" onclick="window.app.toggleTheme()">
                 <i class="fas fa-moon"></i>
             </button>
-            <button class="tbtn sec" onclick="openPomodoro()">
+            <button class="tbtn sec" onclick="window.app.openPomodoro()">
                 <i class="fas fa-clock"></i>
             </button>
         </div>
@@ -306,31 +306,31 @@
         </div>
 
         <div class="cats" id="categoryFilter">
-            <button class="catb act" data-cat="all">All</button>
-            <button class="catb" data-cat="work">💼 Work</button>
-            <button class="catb" data-cat="personal">🏠 Personal</button>
-            <button class="catb" data-cat="study">📚 Study</button>
-            <button class="catb" data-cat="health">💪 Health</button>
-            <button class="catb" data-cat="shopping">🛒 Shopping</button>
+            <button class="catb act" data-cat="all" onclick="window.app.setCat('all')">All</button>
+            <button class="catb" data-cat="work" onclick="window.app.setCat('work')">💼 Work</button>
+            <button class="catb" data-cat="personal" onclick="window.app.setCat('personal')">🏠 Personal</button>
+            <button class="catb" data-cat="study" onclick="window.app.setCat('study')">📚 Study</button>
+            <button class="catb" data-cat="health" onclick="window.app.setCat('health')">💪 Health</button>
+            <button class="catb" data-cat="shopping" onclick="window.app.setCat('shopping')">🛒 Shopping</button>
         </div>
 
         <div class="filters">
-            <button class="fil act" data-fil="all" id="fAll">All</button>
-            <button class="fil" data-fil="active" id="fActive">Active</button>
-            <button class="fil" data-fil="completed" id="fCompleted">Completed</button>
+            <button class="fil act" data-fil="all" id="fAll" onclick="window.app.setFilter('all')">All</button>
+            <button class="fil" data-fil="active" id="fActive" onclick="window.app.setFilter('active')">Active</button>
+            <button class="fil" data-fil="completed" id="fCompleted" onclick="window.app.setFilter('completed')">Completed</button>
         </div>
 
         <ul id="taskList"></ul>
 
         <div class="clear" id="clearCompleted" style="display:none;">
-            <button onclick="clearCompleted()" id="clearBtn">🗑️ Clear Completed</button>
+            <button onclick="window.app.clearCompleted()" id="clearBtn">🗑️ Clear Completed</button>
         </div>
 
         <div class="export">
-            <button onclick="exportTasks()" id="exportBtn"><i class="fas fa-download"></i> Export</button>
+            <button onclick="window.app.exportTasks()" id="exportBtn"><i class="fas fa-download"></i> Export</button>
             <button onclick="document.getElementById('importFile').click()" id="importBtn"><i class="fas fa-upload"></i> Import</button>
-            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importTasks(event)">
-            <button onclick="shareTasks()" id="shareBtn"><i class="fas fa-share-alt"></i> Share</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="window.app.importTasks(event)">
+            <button onclick="window.app.shareTasks()" id="shareBtn"><i class="fas fa-share-alt"></i> Share</button>
         </div>
     </div>
 
@@ -339,11 +339,11 @@
             <h2 id="pomoTitle">🍅 Pomodoro Timer</h2>
             <div class="timer" id="timerDisplay">25:00</div>
             <div class="tctrl">
-                <button class="tstart" id="tStart" onclick="startTimer()">Start</button>
-                <button class="tpause" onclick="pauseTimer()">Pause</button>
-                <button class="treset" onclick="resetTimer()">Reset</button>
+                <button class="tstart" id="tStart" onclick="window.app.startTimer()">Start</button>
+                <button class="tpause" onclick="window.app.pauseTimer()">Pause</button>
+                <button class="treset" onclick="window.app.resetTimer()">Reset</button>
             </div>
-            <button class="close-m" onclick="closePomodoro()">Close</button>
+            <button class="close-m" onclick="window.app.closePomodoro()">Close</button>
         </div>
     </div>
 
@@ -353,471 +353,492 @@
     </div>
 
     <script>
-        // Translations
-        const T = {
-            en: {
-                title: "📝 My To-Do List", ph: "What needs to be done?", add: "Add",
-                xpLbl: "Level Progress", total: "Total: ", active: "Active: ", done: "Done: ",
-                fAll: "All", fAct: "Active", fComp: "Completed", clear: "🗑️ Clear Completed",
-                empty: "No tasks yet. Add one above!", emptyF: "No tasks here.",
-                lang: "AR", search: "Search tasks...", pomo: "🍅 Pomodoro Timer",
-                tStart: "Start", tPause: "Pause", tReset: "Reset", close: "Close",
-                exp: " Export", imp: " Import", shr: " Share", ach: "🎉 Achievement Unlocked!",
-                streak: "🔥 Day Streak: ", over: "Overdue", today: "Today", tmrw: "Tomorrow",
-                days: " days left", day: " day left", sub: "Subtasks", addSub: "Add subtask...",
-                cats: { all: "All", work: "💼 Work", personal: "🏠 Personal", study: "📚 Study",
-                    health: "💪 Health", shopping: "🛒 Shopping", general: "📋 General" },
-                achs: {
-                    first: { t: "First Step!", d: "Completed your first task" },
-                    five: { t: "Getting Started!", d: "Completed 5 tasks" },
-                    ten: { t: "On a Roll!", d: "Completed 10 tasks" },
-                    tf: { t: "Task Master!", d: "Completed 25 tasks" },
-                    ff: { t: "Legendary!", d: "Completed 50 tasks" }
+        // ===== APP OBJECT (all methods attached to window.app for global access) =====
+        window.app = {
+            // Translations
+            T: {
+                en: {
+                    title: "📝 My To-Do List", ph: "What needs to be done?", add: "Add",
+                    xpLbl: "Level Progress", total: "Total: ", active: "Active: ", done: "Done: ",
+                    fAll: "All", fAct: "Active", fComp: "Completed", clear: "🗑️ Clear Completed",
+                    empty: "No tasks yet. Add one above!", emptyF: "No tasks here.",
+                    lang: "AR", search: "Search tasks...", pomo: "🍅 Pomodoro Timer",
+                    tStart: "Start", tPause: "Pause", tReset: "Reset", close: "Close",
+                    exp: " Export", imp: " Import", shr: " Share", ach: "🎉 Achievement Unlocked!",
+                    streak: "🔥 Day Streak: ", over: "Overdue", today: "Today", tmrw: "Tomorrow",
+                    days: " days left", day: " day left", sub: "Subtasks", addSub: "Add subtask...",
+                    cats: { all: "All", work: "💼 Work", personal: "🏠 Personal", study: "📚 Study",
+                        health: "💪 Health", shopping: "🛒 Shopping", general: "📋 General" },
+                    achs: {
+                        first: { t: "First Step!", d: "Completed your first task" },
+                        five: { t: "Getting Started!", d: "Completed 5 tasks" },
+                        ten: { t: "On a Roll!", d: "Completed 10 tasks" },
+                        tf: { t: "Task Master!", d: "Completed 25 tasks" },
+                        ff: { t: "Legendary!", d: "Completed 50 tasks" }
+                    }
+                },
+                ar: {
+                    title: "📝 قائمة مهامي", ph: "إيه اللي محتاج تعمله؟", add: "أضف",
+                    xpLbl: "تقدم المستوى", total: "الكل: ", active: "نشط: ", done: "منجز: ",
+                    fAll: "الكل", fAct: "نشط", fComp: "منجز", clear: "🗑️ امسح المنجز",
+                    empty: "مفيش مهام لسه. ضيف واحدة!", emptyF: "مفيش مهام هنا.",
+                    lang: "EN", search: "دور في المهام...", pomo: "🍅 مؤقت بومودورو",
+                    tStart: "ابدأ", tPause: "وقف", tReset: "رجع", close: "قفل",
+                    exp: " صدّر", imp: " استورد", shr: " شارك", ach: "🎉 إنجاز جديد!",
+                    streak: "🔥 سلسلة الأيام: ", over: "تأخر", today: "النهاردة", tmrw: "بكرة",
+                    days: " يوم متبقي", day: " يوم متبقي", sub: "مهام فرعية", addSub: "ضيف مهمة فرعية...",
+                    cats: { all: "الكل", work: "💼 شغل", personal: "🏠 شخصي", study: "📚 دراسة",
+                        health: "💪 صحة", shopping: "🛒 تسوق", general: "📋 عام" },
+                    achs: {
+                        first: { t: "أول خطوة!", d: "خلصت أول مهمة" },
+                        five: { t: "بدأت تشتغل!", d: "خلصت 5 مهام" },
+                        ten: { t: "ماشي كويس!", d: "خلصت 10 مهام" },
+                        tf: { t: "سيد المهام!", d: "خلصت 25 مهمة" },
+                        ff: { t: "أسطوري!", d: "خلصت 50 مهمة" }
+                    }
                 }
             },
-            ar: {
-                title: "📝 قائمة مهامي", ph: "إيه اللي محتاج تعمله؟", add: "أضف",
-                xpLbl: "تقدم المستوى", total: "الكل: ", active: "نشط: ", done: "منجز: ",
-                fAll: "الكل", fAct: "نشط", fComp: "منجز", clear: "🗑️ امسح المنجز",
-                empty: "مفيش مهام لسه. ضيف واحدة!", emptyF: "مفيش مهام هنا.",
-                lang: "EN", search: "دور في المهام...", pomo: "🍅 مؤقت بومودورو",
-                tStart: "ابدأ", tPause: "وقف", tReset: "رجع", close: "قفل",
-                exp: " صدّر", imp: " استورد", shr: " شارك", ach: "🎉 إنجاز جديد!",
-                streak: "🔥 سلسلة الأيام: ", over: "تأخر", today: "النهاردة", tmrw: "بكرة",
-                days: " يوم متبقي", day: " يوم متبقي", sub: "مهام فرعية", addSub: "ضيف مهمة فرعية...",
-                cats: { all: "الكل", work: "💼 شغل", personal: "🏠 شخصي", study: "📚 دراسة",
-                    health: "💪 صحة", shopping: "🛒 تسوق", general: "📋 عام" },
-                achs: {
-                    first: { t: "أول خطوة!", d: "خلصت أول مهمة" },
-                    five: { t: "بدأت تشتغل!", d: "خلصت 5 مهام" },
-                    ten: { t: "ماشي كويس!", d: "خلصت 10 مهام" },
-                    tf: { t: "سيد المهام!", d: "خلصت 25 مهمة" },
-                    ff: { t: "أسطوري!", d: "خلصت 50 مهمة" }
+
+            quotes: {
+                en: [
+                    { t: "The secret of getting ahead is getting started.", a: "Mark Twain" },
+                    { t: "It always seems impossible until it's done.", a: "Nelson Mandela" },
+                    { t: "Don't watch the clock; do what it does. Keep going.", a: "Sam Levenson" },
+                    { t: "The only way to do great work is to love what you do.", a: "Steve Jobs" },
+                    { t: "Start where you are. Use what you have. Do what you can.", a: "Arthur Ashe" },
+                    { t: "Your future is created by what you do today, not tomorrow.", a: "Robert Kiyosaki" },
+                    { t: "Small progress is still progress.", a: "Unknown" },
+                    { t: "The best time to plant a tree was 20 years ago. The second best time is now.", a: "Chinese Proverb" }
+                ],
+                ar: [
+                    { t: "السر في التقدم هو البدء.", a: "مارك توين" },
+                    { t: "دايماً بيبدو المستحيل لحد ما يتعمل.", a: "نيلسون مانديلا" },
+                    { t: "متبصش للساعة؛ اعمل زيها. كمل.", a: "سام ليفنسون" },
+                    { t: "الطريقة الوحيدة تعمل شغل عظيم هي إنك تحب اللي بتعمله.", a: "ستيف جوبز" },
+                    { t: "ابدأ من مكانك. استخدم اللي معاك. اعمل اللي تقدر عليه.", a: "آرثر آش" },
+                    { t: "مستقبلك بيتكون من اللي بتعمله النهاردة، مش بكرة.", a: "روبرت كيوساكي" },
+                    { t: "أي تقدم صغير لسه تقدم.", a: "مجهول" },
+                    { t: "أحسن وقت تزرع فيه شجرة كان من 20 سنة. تاني أحسن وقت هو دلوقتي.", a: "مثل صيني" }
+                ]
+            },
+
+            // State
+            tasks: [],
+            lang: 'en',
+            dark: false,
+            xp: 0,
+            lvl: 1,
+            streak: 0,
+            lastActive: null,
+            selEmoji: '📝',
+            searchQ: '',
+            curFilter: 'all',
+            curCat: 'all',
+            pomoInt: null,
+            pomoTime: 25 * 60,
+            pomoRun: false,
+
+            // Init
+            init: function() {
+                this.tasks = JSON.parse(localStorage.getItem('tasks-v2')) || [];
+                this.lang = localStorage.getItem('todo-lang') || 'en';
+                this.dark = localStorage.getItem('todo-dark') === 'true';
+                this.xp = parseInt(localStorage.getItem('todo-xp')) || 0;
+                this.lvl = parseInt(localStorage.getItem('todo-lvl')) || 1;
+                this.streak = parseInt(localStorage.getItem('todo-streak')) || 0;
+                this.lastActive = localStorage.getItem('todo-last');
+
+                if (this.dark) document.body.classList.add('dark');
+                this.updThemeIcon();
+                this.applyLang();
+                this.updDate();
+                this.updStreak();
+                this.showQuote();
+                this.updXP();
+                this.setupEmojis();
+                this.render();
+                this.updStats();
+
+                document.getElementById('addBtn').onclick = () => this.addTask();
+                document.getElementById('taskInput').onkeypress = e => { if (e.key === 'Enter') this.addTask(); };
+                document.getElementById('searchInput').oninput = e => { this.searchQ = e.target.value.toLowerCase(); this.render(); };
+            },
+
+            // Language
+            toggleLang: function() {
+                this.lang = this.lang === 'en' ? 'ar' : 'en';
+                localStorage.setItem('todo-lang', this.lang);
+                this.applyLang();
+                this.updDate();
+                this.showQuote();
+                this.render();
+            },
+
+            applyLang: function() {
+                const t = this.T[this.lang];
+                document.getElementById('pageTitle').textContent = t.title;
+                document.getElementById('taskInput').placeholder = t.ph;
+                document.getElementById('addBtn').textContent = t.add;
+                document.getElementById('xpLabel').textContent = t.xpLbl;
+                document.getElementById('statTotal').innerHTML = t.total + '<span id="totalCount">' + this.tasks.length + '</span>';
+                document.getElementById('statActive').innerHTML = t.active + '<span id="activeCount">' + this.tasks.filter(x => !x.completed).length + '</span>';
+                document.getElementById('statCompleted').innerHTML = t.done + '<span id="completedCount">' + this.tasks.filter(x => x.completed).length + '</span>';
+                document.getElementById('fAll').textContent = t.fAll;
+                document.getElementById('fActive').textContent = t.fAct;
+                document.getElementById('fCompleted').textContent = t.fComp;
+                document.getElementById('clearBtn').textContent = t.clear;
+                document.getElementById('langToggle').querySelector('span').textContent = t.lang;
+                document.getElementById('searchInput').placeholder = t.search;
+                document.getElementById('pomoTitle').textContent = t.pomo;
+                document.getElementById('tStart').textContent = t.tStart;
+                document.querySelector('.tpause').textContent = t.tPause;
+                document.querySelector('.treset').textContent = t.tReset;
+                document.querySelector('.close-m').textContent = t.close;
+                document.getElementById('exportBtn').innerHTML = '<i class="fas fa-download"></i>' + t.exp;
+                document.getElementById('importBtn').innerHTML = '<i class="fas fa-upload"></i>' + t.imp;
+                document.getElementById('shareBtn').innerHTML = '<i class="fas fa-share-alt"></i>' + t.shr;
+                document.querySelectorAll('.catb').forEach(b => {
+                    b.textContent = t.cats[b.dataset.cat] || b.dataset.cat;
+                });
+                window.totalCount = document.getElementById('totalCount');
+                window.activeCount = document.getElementById('activeCount');
+                window.completedCount = document.getElementById('completedCount');
+                document.body.classList.toggle('ar', this.lang === 'ar');
+            },
+
+            // Theme
+            toggleTheme: function() {
+                this.dark = !this.dark;
+                localStorage.setItem('todo-dark', this.dark);
+                document.body.classList.toggle('dark');
+                this.updThemeIcon();
+            },
+            updThemeIcon: function() {
+                document.getElementById('themeToggle').querySelector('i').className = this.dark ? 'fas fa-sun' : 'fas fa-moon';
+            },
+
+            // Quote
+            showQuote: function() {
+                const q = this.quotes[this.lang][Math.floor(Math.random() * this.quotes[this.lang].length)];
+                document.getElementById('quoteText').textContent = '"' + q.t + '"';
+                document.getElementById('quoteAuth').textContent = '— ' + q.a;
+            },
+
+            // Streak
+            updStreak: function() {
+                const today = new Date().toDateString();
+                if (this.lastActive) {
+                    const diff = Math.floor((new Date() - new Date(this.lastActive)) / 86400000);
+                    if (diff > 1) this.streak = 0;
                 }
-            }
-        };
+                localStorage.setItem('todo-last', today);
+                localStorage.setItem('todo-streak', this.streak);
+                document.getElementById('streakDisplay').textContent = this.streak > 0 ? this.T[this.lang].streak + this.streak : '';
+            },
 
-        const quotes = {
-            en: [
-                { t: "The secret of getting ahead is getting started.", a: "Mark Twain" },
-                { t: "It always seems impossible until it's done.", a: "Nelson Mandela" },
-                { t: "Don't watch the clock; do what it does. Keep going.", a: "Sam Levenson" },
-                { t: "The only way to do great work is to love what you do.", a: "Steve Jobs" },
-                { t: "Start where you are. Use what you have. Do what you can.", a: "Arthur Ashe" },
-                { t: "Your future is created by what you do today, not tomorrow.", a: "Robert Kiyosaki" },
-                { t: "Small progress is still progress.", a: "Unknown" },
-                { t: "The best time to plant a tree was 20 years ago. The second best time is now.", a: "Chinese Proverb" }
-            ],
-            ar: [
-                { t: "السر في التقدم هو البدء.", a: "مارك توين" },
-                { t: "دايماً بيبدو المستحيل لحد ما يتعمل.", a: "نيلسون مانديلا" },
-                { t: "متبصش للساعة؛ اعمل زيها. كمل.", a: "سام ليفنسون" },
-                { t: "الطريقة الوحيدة تعمل شغل عظيم هي إنك تحب اللي بتعمله.", a: "ستيف جوبز" },
-                { t: "ابدأ من مكانك. استخدم اللي معاك. اعمل اللي تقدر عليه.", a: "آرثر آش" },
-                { t: "مستقبلك بيتكون من اللي بتعمله النهاردة، مش بكرة.", a: "روبرت كيوساكي" },
-                { t: "أي تقدم صغير لسه تقدم.", a: "مجهول" },
-                { t: "أحسن وقت تزرع فيه شجرة كان من 20 سنة. تاني أحسن وقت هو دلوقتي.", a: "مثل صيني" }
-            ]
-        };
-
-        // State
-        let tasks = JSON.parse(localStorage.getItem('tasks-v2')) || [];
-        let lang = localStorage.getItem('todo-lang') || 'en';
-        let dark = localStorage.getItem('todo-dark') === 'true';
-        let xp = parseInt(localStorage.getItem('todo-xp')) || 0;
-        let lvl = parseInt(localStorage.getItem('todo-lvl')) || 1;
-        let streak = parseInt(localStorage.getItem('todo-streak')) || 0;
-        let lastActive = localStorage.getItem('todo-last');
-        let selEmoji = '📝';
-        let searchQ = '';
-        let curFilter = 'all';
-        let curCat = 'all';
-        let pomoInt = null;
-        let pomoTime = 25 * 60;
-        let pomoRun = false;
-
-        // Init
-        function init() {
-            if (dark) document.body.classList.add('dark');
-            updThemeIcon();
-            applyLang();
-            updDate();
-            updStreak();
-            showQuote();
-            updXP();
-            setupEmojis();
-            render();
-            updStats();
-            document.getElementById('addBtn').onclick = addTask;
-            document.getElementById('taskInput').onkeypress = e => { if (e.key === 'Enter') addTask(); };
-            document.getElementById('searchInput').oninput = e => { searchQ = e.target.value.toLowerCase(); render(); };
-        }
-
-        // Language
-        function toggleLang() {
-            lang = lang === 'en' ? 'ar' : 'en';
-            localStorage.setItem('todo-lang', lang);
-            applyLang();
-            updDate();
-            showQuote();
-            render();
-        }
-
-        function applyLang() {
-            const t = T[lang];
-            document.getElementById('pageTitle').textContent = t.title;
-            document.getElementById('taskInput').placeholder = t.ph;
-            document.getElementById('addBtn').textContent = t.add;
-            document.getElementById('xpLabel').textContent = t.xpLbl;
-            document.getElementById('statTotal').innerHTML = t.total + '<span id="totalCount">' + tasks.length + '</span>';
-            document.getElementById('statActive').innerHTML = t.active + '<span id="activeCount">' + tasks.filter(x => !x.completed).length + '</span>';
-            document.getElementById('statCompleted').innerHTML = t.done + '<span id="completedCount">' + tasks.filter(x => x.completed).length + '</span>';
-            document.getElementById('fAll').textContent = t.fAll;
-            document.getElementById('fActive').textContent = t.fAct;
-            document.getElementById('fCompleted').textContent = t.fComp;
-            document.getElementById('clearBtn').textContent = t.clear;
-            document.getElementById('langToggle').querySelector('span').textContent = t.lang;
-            document.getElementById('searchInput').placeholder = t.search;
-            document.getElementById('pomoTitle').textContent = t.pomo;
-            document.getElementById('tStart').textContent = t.tStart;
-            document.querySelector('.tpause').textContent = t.tPause;
-            document.querySelector('.treset').textContent = t.tReset;
-            document.querySelector('.close-m').textContent = t.close;
-            document.getElementById('exportBtn').innerHTML = '<i class="fas fa-download"></i>' + t.exp;
-            document.getElementById('importBtn').innerHTML = '<i class="fas fa-upload"></i>' + t.imp;
-            document.getElementById('shareBtn').innerHTML = '<i class="fas fa-share-alt"></i>' + t.shr;
-            document.querySelectorAll('.catb').forEach(b => {
-                const c = b.dataset.cat;
-                b.textContent = t.cats[c] || c;
-            });
-            window.totalCount = document.getElementById('totalCount');
-            window.activeCount = document.getElementById('activeCount');
-            window.completedCount = document.getElementById('completedCount');
-            document.body.classList.toggle('ar', lang === 'ar');
-        }
-
-        // Theme
-        function toggleTheme() {
-            dark = !dark;
-            localStorage.setItem('todo-dark', dark);
-            document.body.classList.toggle('dark');
-            updThemeIcon();
-        }
-        function updThemeIcon() {
-            document.getElementById('themeToggle').querySelector('i').className = dark ? 'fas fa-sun' : 'fas fa-moon';
-        }
-
-        // Quote
-        function showQuote() {
-            const q = quotes[lang][Math.floor(Math.random() * quotes[lang].length)];
-            document.getElementById('quoteText').textContent = '"' + q.t + '"';
-            document.getElementById('quoteAuth').textContent = '— ' + q.a;
-        }
-
-        // Streak
-        function updStreak() {
-            const today = new Date().toDateString();
-            if (lastActive) {
-                const diff = Math.floor((new Date() - new Date(lastActive)) / 86400000);
-                if (diff > 1) streak = 0;
-            }
-            localStorage.setItem('todo-last', today);
-            localStorage.setItem('todo-streak', streak);
-            document.getElementById('streakDisplay').textContent = streak > 0 ? T[lang].streak + streak : '';
-        }
-
-        // XP
-        function addXP(n) {
-            xp += n;
-            const need = lvl * 100;
-            if (xp >= need) {
-                xp -= need; lvl++;
-                showAch(T[lang].ach, (lang === 'ar' ? 'وصلت للمستوى ' : 'You reached Level ') + lvl);
-            }
-            localStorage.setItem('todo-xp', xp);
-            localStorage.setItem('todo-lvl', lvl);
-            updXP();
-        }
-        function updXP() {
-            document.getElementById('xpFill').style.width = ((xp / (lvl * 100)) * 100) + '%';
-            document.getElementById('levelBadge').textContent = (lang === 'ar' ? 'مستوى ' : 'Level ') + lvl;
-        }
-
-        // Achievements
-        function checkAch() {
-            const done = tasks.filter(t => t.completed).length;
-            const got = JSON.parse(localStorage.getItem('todo-ach')) || [];
-            const checks = [
-                { c: 1, k: 'first' }, { c: 5, k: 'five' }, { c: 10, k: 'ten' },
-                { c: 25, k: 'tf' }, { c: 50, k: 'ff' }
-            ];
-            checks.forEach(ch => {
-                if (done >= ch.c && !got.includes(ch.k)) {
-                    got.push(ch.k);
-                    const a = T[lang].achs[ch.k];
-                    showAch(a.t, a.d);
-                    confetti();
+            // XP
+            addXP: function(n) {
+                this.xp += n;
+                const need = this.lvl * 100;
+                if (this.xp >= need) {
+                    this.xp -= need; this.lvl++;
+                    this.showAch(this.T[this.lang].ach, (this.lang === 'ar' ? 'وصلت للمستوى ' : 'You reached Level ') + this.lvl);
                 }
-            });
-            localStorage.setItem('todo-ach', JSON.stringify(got));
-        }
-        function showAch(t, d) {
-            const p = document.getElementById('achPopup');
-            document.getElementById('achTitle').textContent = t;
-            document.getElementById('achDesc').textContent = d;
-            p.classList.add('show');
-            setTimeout(() => p.classList.remove('show'), 4000);
-        }
-        function confetti() {
-            const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd'];
-            for (let i = 0; i < 50; i++) {
-                const c = document.createElement('div');
-                c.className = 'conf';
-                c.style.left = Math.random() * 100 + 'vw';
-                c.style.background = colors[Math.floor(Math.random() * colors.length)];
-                c.style.animationDelay = Math.random() * 2 + 's';
-                c.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
-                document.body.appendChild(c);
-                setTimeout(() => c.remove(), 3000);
-            }
-        }
+                localStorage.setItem('todo-xp', this.xp);
+                localStorage.setItem('todo-lvl', this.lvl);
+                this.updXP();
+            },
+            updXP: function() {
+                document.getElementById('xpFill').style.width = ((this.xp / (this.lvl * 100)) * 100) + '%';
+                document.getElementById('levelBadge').textContent = (this.lang === 'ar' ? 'مستوى ' : 'Level ') + this.lvl;
+            },
 
-        // Emojis
-        function setupEmojis() {
-            document.querySelectorAll('.em').forEach(e => {
-                e.onclick = () => {
-                    document.querySelectorAll('.em').forEach(x => x.classList.remove('sel'));
-                    e.classList.add('sel');
-                    selEmoji = e.dataset.emoji;
-                };
-            });
-        }
-
-        // Date
-        function updDate() {
-            const opt = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'en-US', opt);
-        }
-
-        // Tasks
-        function addTask() {
-            const text = document.getElementById('taskInput').value.trim();
-            if (!text) return;
-            const pri = document.getElementById('prioritySelect').value;
-            const cat = document.getElementById('categorySelect').value;
-            const dd = document.getElementById('dueDate').value;
-            const dt = document.getElementById('dueTime').value;
-            tasks.unshift({
-                id: Date.now(), text, completed: false,
-                createdAt: new Date().toISOString(),
-                priority: pri, category: cat, emoji: selEmoji,
-                dueDate: dd || null, dueTime: dt || null, subtasks: []
-            });
-            save(); document.getElementById('taskInput').value = '';
-            document.getElementById('dueDate').value = '';
-            document.getElementById('dueTime').value = '';
-            render(); updStats();
-        }
-
-        function toggleTask(id) {
-            const t = tasks.find(x => x.id === id);
-            if (t) {
-                t.completed = !t.completed;
-                if (t.completed) {
-                    addXP(10); streak++;
-                    localStorage.setItem('todo-streak', streak);
-                    updStreak(); checkAch();
-                }
-                save(); render(); updStats();
-            }
-        }
-
-        function delTask(id) {
-            tasks = tasks.filter(x => x.id !== id);
-            save(); render(); updStats();
-        }
-
-        function clearCompleted() {
-            tasks = tasks.filter(x => !x.completed);
-            save(); render(); updStats();
-        }
-
-        function save() { localStorage.setItem('tasks-v2', JSON.stringify(tasks)); }
-
-        // Subtasks
-        function toggleSubs(id) {
-            document.getElementById('subs-' + id).classList.toggle('show');
-        }
-        function addSub(tid) {
-            const inp = document.getElementById('sub-inp-' + tid);
-            const text = inp.value.trim();
-            if (!text) return;
-            const t = tasks.find(x => x.id === tid);
-            if (t) { t.subtasks.push({ id: Date.now(), text, completed: false }); save(); render(); inp.value = ''; }
-        }
-        function toggleSub(tid, sid) {
-            const t = tasks.find(x => x.id === tid);
-            if (t) { const s = t.subtasks.find(x => x.id === sid); if (s) { s.completed = !s.completed; save(); render(); } }
-        }
-
-        // Formatting
-        function fmtDate(iso) {
-            const d = new Date(iso), now = new Date(), diff = now - d;
-            const m = Math.floor(diff / 60000), h = Math.floor(diff / 3600000), days = Math.floor(diff / 86400000);
-            if (lang === 'ar') {
-                if (m < 1) return 'دلوقتي'; if (m < 60) return `من ${m} دقيقة`;
-                if (h < 24) return `من ${h} ساعة`; if (days < 7) return `من ${days} يوم`;
-                return d.toLocaleDateString('ar-SA');
-            }
-            if (m < 1) return 'Just now'; if (m < 60) return m + 'm ago';
-            if (h < 24) return h + 'h ago'; if (days < 7) return days + 'd ago';
-            return d.toLocaleDateString();
-        }
-
-        function fmtDue(dd, dt) {
-            if (!dd) return '';
-            const t = T[lang];
-            const today = new Date(); today.setHours(0, 0, 0, 0);
-            const due = new Date(dd); due.setHours(0, 0, 0, 0);
-            const diff = Math.floor((due - today) / 86400000);
-            let txt = '';
-            if (diff < 0) txt = '<span class="over">' + t.over + '</span>';
-            else if (diff === 0) txt = '<span class="soon">' + t.today + '</span>';
-            else if (diff === 1) txt = '<span class="soon">' + t.tmrw + '</span>';
-            else if (diff <= 3) txt = '<span class="soon">' + diff + t.days + '</span>';
-            else txt = due.toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'en-US');
-            return dt ? txt + ' ' + dt : txt;
-        }
-
-        function priStars(p) { return { low: '⭐', medium: '⭐⭐', high: '⭐⭐⭐' }[p] || ''; }
-        function catColor(c) {
-            return { work: '#667eea', personal: '#f093fb', study: '#4facfe', health: '#43e97b', shopping: '#ffa502', general: '#999' }[c] || '#999';
-        }
-        function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-
-        // Render
-        function render() {
-            let f = tasks;
-            if (curCat !== 'all') f = f.filter(x => x.category === curCat);
-            if (curFilter === 'active') f = f.filter(x => !x.completed);
-            if (curFilter === 'completed') f = f.filter(x => x.completed);
-            if (searchQ) f = f.filter(x => x.text.toLowerCase().includes(searchQ) || (x.category && x.category.includes(searchQ)));
-
-            const t = T[lang];
-            if (f.length === 0) {
-                taskList.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg><p>' + (curFilter === 'all' && curCat === 'all' && !searchQ ? t.empty : t.emptyF) + '</p></div>';
-                document.getElementById('clearCompleted').style.display = 'none';
-                return;
-            }
-
-            taskList.innerHTML = f.map(task => {
-                const due = fmtDue(task.dueDate, task.dueTime);
-                const subs = task.subtasks && task.subtasks.length > 0 ?
-                    '<div class="subs" id="subs-' + task.id + '">' +
-                    task.subtasks.map(s => '<div class="subi ' + (s.completed ? 'done' : '') + '"><div class="subcb ' + (s.completed ? 'on' : '') + '" onclick="toggleSub(' + task.id + ',' + s.id + ')"></div><span>' + esc(s.text) + '</span></div>').join('') +
-                    '<div class="addsub"><input type="text" id="sub-inp-' + task.id + '" placeholder="' + t.addSub + '" onkeypress="if(event.key==='Enter') addSub(' + task.id + ')"><button onclick="addSub(' + task.id + ')">+</button></div></div>' :
-                    '<div class="subs" id="subs-' + task.id + '"><div class="addsub"><input type="text" id="sub-inp-' + task.id + '" placeholder="' + t.addSub + '" onkeypress="if(event.key==='Enter') addSub(' + task.id + ')"><button onclick="addSub(' + task.id + ')">+</button></div></div>';
-
-                return '<li class="task ' + (task.completed ? 'done' : '') + ' p-' + (task.priority || 'low') + '">' +
-                    '<div class="cb ' + (task.completed ? 'on' : '') + '" onclick="toggleTask(' + task.id + ')"></div>' +
-                    '<div class="tc"><div class="tm"><span class="te">' + (task.emoji || '📝') + '</span><span class="txt">' + esc(task.text) + '</span></div>' +
-                    '<div class="meta">' +
-                    '<span class="tag" style="background:' + catColor(task.category) + '20;color:' + catColor(task.category) + '">' + (t.cats[task.category] || task.category) + '</span>' +
-                    (due ? '<span class="due">📅 ' + due + '</span>' : '') +
-                    '<span class="pri">' + priStars(task.priority) + '</span>' +
-                    '<span class="td">' + fmtDate(task.createdAt) + '</span></div>' + subs + '</div>' +
-                    '<div class="acts"><button class="sub" onclick="toggleSubs(' + task.id + ')" title="Subtasks">📋</button><button class="del" onclick="delTask(' + task.id + ')" title="Delete">×</button></div></li>';
-            }).join('');
-
-            document.getElementById('clearCompleted').style.display = tasks.some(x => x.completed) ? 'block' : 'none';
-        }
-
-        function updStats() {
-            window.totalCount.textContent = tasks.length;
-            window.activeCount.textContent = tasks.filter(x => !x.completed).length;
-            window.completedCount.textContent = tasks.filter(x => x.completed).length;
-        }
-
-        // Filters
-        document.querySelectorAll('.fil').forEach(b => {
-            b.onclick = () => {
-                document.querySelectorAll('.fil').forEach(x => x.classList.remove('act'));
-                b.classList.add('act'); curFilter = b.dataset.fil; render();
-            };
-        });
-        document.querySelectorAll('.catb').forEach(b => {
-            b.onclick = () => {
-                document.querySelectorAll('.catb').forEach(x => x.classList.remove('act'));
-                b.classList.add('act'); curCat = b.dataset.cat; render();
-            };
-        });
-
-        // Pomodoro
-        function openPomodoro() { document.getElementById('pomodoroModal').classList.add('show'); }
-        function closePomodoro() { document.getElementById('pomodoroModal').classList.remove('show'); }
-        function updTimer() {
-            const m = Math.floor(pomoTime / 60).toString().padStart(2, '0');
-            const s = (pomoTime % 60).toString().padStart(2, '0');
-            document.getElementById('timerDisplay').textContent = m + ':' + s;
-        }
-        function startTimer() {
-            if (pomoRun) return;
-            pomoRun = true;
-            pomoInt = setInterval(() => {
-                pomoTime--;
-                updTimer();
-                if (pomoTime <= 0) {
-                    pauseTimer();
-                    addXP(20);
-                    showAch('🍅 ' + (lang === 'ar' ? 'جلسة منجزة!' : 'Session Complete!'),
-                        lang === 'ar' ? 'خلصت 25 دقيقة تركيز!' : 'You focused for 25 minutes!');
-                    confetti();
-                }
-            }, 1000);
-        }
-        function pauseTimer() { pomoRun = false; clearInterval(pomoInt); }
-        function resetTimer() { pauseTimer(); pomoTime = 25 * 60; updTimer(); }
-
-        // Export/Import/Share
-        function exportTasks() {
-            const data = JSON.stringify(tasks, null, 2);
-            const blob = new Blob([data], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url; a.download = 'tasks-' + new Date().toISOString().split('T')[0] + '.json';
-            a.click(); URL.revokeObjectURL(url);
-        }
-        function importTasks(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
-                try {
-                    const data = JSON.parse(ev.target.result);
-                    if (Array.isArray(data)) {
-                        tasks = data;
-                        save(); render(); updStats();
-                        showAch(lang === 'ar' ? '✅ استيراد ناجح!' : '✅ Import Successful!',
-                            lang === 'ar' ? 'تم استيراد ' + data.length + ' مهمة' : 'Imported ' + data.length + ' tasks');
+            // Achievements
+            checkAch: function() {
+                const done = this.tasks.filter(t => t.completed).length;
+                const got = JSON.parse(localStorage.getItem('todo-ach')) || [];
+                const checks = [
+                    { c: 1, k: 'first' }, { c: 5, k: 'five' }, { c: 10, k: 'ten' },
+                    { c: 25, k: 'tf' }, { c: 50, k: 'ff' }
+                ];
+                checks.forEach(ch => {
+                    if (done >= ch.c && !got.includes(ch.k)) {
+                        got.push(ch.k);
+                        const a = this.T[this.lang].achs[ch.k];
+                        this.showAch(a.t, a.d);
+                        this.confetti();
                     }
-                } catch (err) { alert(lang === 'ar' ? 'ملف غير صالح' : 'Invalid file'); }
-            };
-            reader.readAsText(file);
-            e.target.value = '';
-        }
-        async function shareTasks() {
-            const text = tasks.map((t, i) => (i + 1) + '. ' + (t.completed ? '✅' : '⬜') + ' ' + t.text).join('\n');
-            if (navigator.share) {
-                await navigator.share({ title: 'My Tasks', text: text });
-            } else {
-                await navigator.clipboard.writeText(text);
-                showAch(lang === 'ar' ? '📋 تم النسخ!' : '📋 Copied!',
-                    lang === 'ar' ? 'تم نسخ المهام للحافظة' : 'Tasks copied to clipboard');
-            }
-        }
+                });
+                localStorage.setItem('todo-ach', JSON.stringify(got));
+            },
+            showAch: function(t, d) {
+                const p = document.getElementById('achPopup');
+                document.getElementById('achTitle').textContent = t;
+                document.getElementById('achDesc').textContent = d;
+                p.classList.add('show');
+                setTimeout(() => p.classList.remove('show'), 4000);
+            },
+            confetti: function() {
+                const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd'];
+                for (let i = 0; i < 50; i++) {
+                    const c = document.createElement('div');
+                    c.className = 'conf';
+                    c.style.left = Math.random() * 100 + 'vw';
+                    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    c.style.animationDelay = Math.random() * 2 + 's';
+                    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    document.body.appendChild(c);
+                    setTimeout(() => c.remove(), 3000);
+                }
+            },
 
-        // Start
-        init();
+            // Emojis
+            setupEmojis: function() {
+                const self = this;
+                document.querySelectorAll('.em').forEach(e => {
+                    e.onclick = function() {
+                        document.querySelectorAll('.em').forEach(x => x.classList.remove('sel'));
+                        this.classList.add('sel');
+                        self.selEmoji = this.dataset.emoji;
+                    };
+                });
+            },
+
+            // Date
+            updDate: function() {
+                const opt = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString(this.lang === 'ar' ? 'ar-SA' : 'en-US', opt);
+            },
+
+            // Tasks
+            addTask: function() {
+                const text = document.getElementById('taskInput').value.trim();
+                if (!text) return;
+                const pri = document.getElementById('prioritySelect').value;
+                const cat = document.getElementById('categorySelect').value;
+                const dd = document.getElementById('dueDate').value;
+                const dt = document.getElementById('dueTime').value;
+                this.tasks.unshift({
+                    id: Date.now(), text, completed: false,
+                    createdAt: new Date().toISOString(),
+                    priority: pri, category: cat, emoji: this.selEmoji,
+                    dueDate: dd || null, dueTime: dt || null, subtasks: []
+                });
+                this.save();
+                document.getElementById('taskInput').value = '';
+                document.getElementById('dueDate').value = '';
+                document.getElementById('dueTime').value = '';
+                this.render(); this.updStats();
+            },
+
+            toggleTask: function(id) {
+                const t = this.tasks.find(x => x.id === id);
+                if (t) {
+                    t.completed = !t.completed;
+                    if (t.completed) {
+                        this.addXP(10); this.streak++;
+                        localStorage.setItem('todo-streak', this.streak);
+                        this.updStreak(); this.checkAch();
+                    }
+                    this.save(); this.render(); this.updStats();
+                }
+            },
+
+            delTask: function(id) {
+                this.tasks = this.tasks.filter(x => x.id !== id);
+                this.save(); this.render(); this.updStats();
+            },
+
+            clearCompleted: function() {
+                this.tasks = this.tasks.filter(x => !x.completed);
+                this.save(); this.render(); this.updStats();
+            },
+
+            save: function() { localStorage.setItem('tasks-v2', JSON.stringify(this.tasks)); },
+
+            // Subtasks
+            toggleSubs: function(id) {
+                document.getElementById('subs-' + id).classList.toggle('show');
+            },
+            addSub: function(tid) {
+                const inp = document.getElementById('sub-inp-' + tid);
+                const text = inp.value.trim();
+                if (!text) return;
+                const t = this.tasks.find(x => x.id === tid);
+                if (t) { t.subtasks.push({ id: Date.now(), text, completed: false }); this.save(); this.render(); inp.value = ''; }
+            },
+            toggleSub: function(tid, sid) {
+                const t = this.tasks.find(x => x.id === tid);
+                if (t) { const s = t.subtasks.find(x => x.id === sid); if (s) { s.completed = !s.completed; this.save(); this.render(); } }
+            },
+
+            // Formatting
+            fmtDate: function(iso) {
+                const d = new Date(iso), now = new Date(), diff = now - d;
+                const m = Math.floor(diff / 60000), h = Math.floor(diff / 3600000), days = Math.floor(diff / 86400000);
+                if (this.lang === 'ar') {
+                    if (m < 1) return 'دلوقتي'; if (m < 60) return `من ${m} دقيقة`;
+                    if (h < 24) return `من ${h} ساعة`; if (days < 7) return `من ${days} يوم`;
+                    return d.toLocaleDateString('ar-SA');
+                }
+                if (m < 1) return 'Just now'; if (m < 60) return m + 'm ago';
+                if (h < 24) return h + 'h ago'; if (days < 7) return days + 'd ago';
+                return d.toLocaleDateString();
+            },
+
+            fmtDue: function(dd, dt) {
+                if (!dd) return '';
+                const t = this.T[this.lang];
+                const today = new Date(); today.setHours(0, 0, 0, 0);
+                const due = new Date(dd); due.setHours(0, 0, 0, 0);
+                const diff = Math.floor((due - today) / 86400000);
+                let txt = '';
+                if (diff < 0) txt = '<span class="over">' + t.over + '</span>';
+                else if (diff === 0) txt = '<span class="soon">' + t.today + '</span>';
+                else if (diff === 1) txt = '<span class="soon">' + t.tmrw + '</span>';
+                else if (diff <= 3) txt = '<span class="soon">' + diff + t.days + '</span>';
+                else txt = due.toLocaleDateString(this.lang === 'ar' ? 'ar-SA' : 'en-US');
+                return dt ? txt + ' ' + dt : txt;
+            },
+
+            priStars: function(p) { return { low: '⭐', medium: '⭐⭐', high: '⭐⭐⭐' }[p] || ''; },
+            catColor: function(c) {
+                return { work: '#667eea', personal: '#f093fb', study: '#4facfe', health: '#43e97b', shopping: '#ffa502', general: '#999' }[c] || '#999';
+            },
+            esc: function(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; },
+
+            // Filter
+            setFilter: function(f) {
+                this.curFilter = f;
+                document.querySelectorAll('.fil').forEach(x => x.classList.remove('act'));
+                document.querySelector('.fil[data-fil="' + f + '"]').classList.add('act');
+                this.render();
+            },
+            setCat: function(c) {
+                this.curCat = c;
+                document.querySelectorAll('.catb').forEach(x => x.classList.remove('act'));
+                document.querySelector('.catb[data-cat="' + c + '"]').classList.add('act');
+                this.render();
+            },
+
+            // Render
+            render: function() {
+                let f = this.tasks;
+                if (this.curCat !== 'all') f = f.filter(x => x.category === this.curCat);
+                if (this.curFilter === 'active') f = f.filter(x => !x.completed);
+                if (this.curFilter === 'completed') f = f.filter(x => x.completed);
+                if (this.searchQ) f = f.filter(x => x.text.toLowerCase().includes(this.searchQ) || (x.category && x.category.includes(this.searchQ)));
+
+                const t = this.T[this.lang];
+                const list = document.getElementById('taskList');
+                if (f.length === 0) {
+                    list.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg><p>' + (this.curFilter === 'all' && this.curCat === 'all' && !this.searchQ ? t.empty : t.emptyF) + '</p></div>';
+                    document.getElementById('clearCompleted').style.display = 'none';
+                    return;
+                }
+
+                const self = this;
+                list.innerHTML = f.map(task => {
+                    const due = self.fmtDue(task.dueDate, task.dueTime);
+                    const subs = task.subtasks && task.subtasks.length > 0 ?
+                        '<div class="subs" id="subs-' + task.id + '">' +
+                        task.subtasks.map(s => '<div class="subi ' + (s.completed ? 'done' : '') + '"><div class="subcb ' + (s.completed ? 'on' : '') + '" onclick="window.app.toggleSub(' + task.id + ',' + s.id + ')"></div><span>' + self.esc(s.text) + '</span></div>').join('') +
+                        '<div class="addsub"><input type="text" id="sub-inp-' + task.id + '" placeholder="' + t.addSub + '" onkeypress="if(event.key==='Enter') window.app.addSub(' + task.id + ')"><button onclick="window.app.addSub(' + task.id + ')">+</button></div></div>' :
+                        '<div class="subs" id="subs-' + task.id + '"><div class="addsub"><input type="text" id="sub-inp-' + task.id + '" placeholder="' + t.addSub + '" onkeypress="if(event.key==='Enter') window.app.addSub(' + task.id + ')"><button onclick="window.app.addSub(' + task.id + ')">+</button></div></div>';
+
+                    return '<li class="task ' + (task.completed ? 'done' : '') + ' p-' + (task.priority || 'low') + '">' +
+                        '<div class="cb ' + (task.completed ? 'on' : '') + '" onclick="window.app.toggleTask(' + task.id + ')"></div>' +
+                        '<div class="tc"><div class="tm"><span class="te">' + (task.emoji || '📝') + '</span><span class="txt">' + self.esc(task.text) + '</span></div>' +
+                        '<div class="meta">' +
+                        '<span class="tag" style="background:' + self.catColor(task.category) + '20;color:' + self.catColor(task.category) + '">' + (t.cats[task.category] || task.category) + '</span>' +
+                        (due ? '<span class="due">📅 ' + due + '</span>' : '') +
+                        '<span class="pri">' + self.priStars(task.priority) + '</span>' +
+                        '<span class="td">' + self.fmtDate(task.createdAt) + '</span></div>' + subs + '</div>' +
+                        '<div class="acts"><button class="sub" onclick="window.app.toggleSubs(' + task.id + ')" title="Subtasks">📋</button><button class="del" onclick="window.app.delTask(' + task.id + ')" title="Delete">×</button></div></li>';
+                }).join('');
+
+                document.getElementById('clearCompleted').style.display = this.tasks.some(x => x.completed) ? 'block' : 'none';
+            },
+
+            updStats: function() {
+                window.totalCount.textContent = this.tasks.length;
+                window.activeCount.textContent = this.tasks.filter(x => !x.completed).length;
+                window.completedCount.textContent = this.tasks.filter(x => x.completed).length;
+            },
+
+            // Pomodoro
+            openPomodoro: function() { document.getElementById('pomodoroModal').classList.add('show'); },
+            closePomodoro: function() { document.getElementById('pomodoroModal').classList.remove('show'); },
+            updTimer: function() {
+                const m = Math.floor(this.pomoTime / 60).toString().padStart(2, '0');
+                const s = (this.pomoTime % 60).toString().padStart(2, '0');
+                document.getElementById('timerDisplay').textContent = m + ':' + s;
+            },
+            startTimer: function() {
+                if (this.pomoRun) return;
+                this.pomoRun = true;
+                const self = this;
+                this.pomoInt = setInterval(function() {
+                    self.pomoTime--;
+                    self.updTimer();
+                    if (self.pomoTime <= 0) {
+                        self.pauseTimer();
+                        self.addXP(20);
+                        self.showAch('🍅 ' + (self.lang === 'ar' ? 'جلسة منجزة!' : 'Session Complete!'),
+                            self.lang === 'ar' ? 'خلصت 25 دقيقة تركيز!' : 'You focused for 25 minutes!');
+                        self.confetti();
+                    }
+                }, 1000);
+            },
+            pauseTimer: function() { this.pomoRun = false; clearInterval(this.pomoInt); },
+            resetTimer: function() { this.pauseTimer(); this.pomoTime = 25 * 60; this.updTimer(); },
+
+            // Export/Import/Share
+            exportTasks: function() {
+                const data = JSON.stringify(this.tasks, null, 2);
+                const blob = new Blob([data], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = 'tasks-' + new Date().toISOString().split('T')[0] + '.json';
+                a.click(); URL.revokeObjectURL(url);
+            },
+            importTasks: function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const self = this;
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (Array.isArray(data)) {
+                            self.tasks = data;
+                            self.save(); self.render(); self.updStats();
+                            self.showAch(self.lang === 'ar' ? '✅ استيراد ناجح!' : '✅ Import Successful!',
+                                self.lang === 'ar' ? 'تم استيراد ' + data.length + ' مهمة' : 'Imported ' + data.length + ' tasks');
+                        }
+                    } catch (err) { alert(self.lang === 'ar' ? 'ملف غير صالح' : 'Invalid file'); }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            },
+            shareTasks: async function() {
+                const text = this.tasks.map((t, i) => (i + 1) + '. ' + (t.completed ? '✅' : '⬜') + ' ' + t.text).join('\n');
+                if (navigator.share) {
+                    await navigator.share({ title: 'My Tasks', text: text });
+                } else {
+                    await navigator.clipboard.writeText(text);
+                    this.showAch(this.lang === 'ar' ? '📋 تم النسخ!' : '📋 Copied!',
+                        this.lang === 'ar' ? 'تم نسخ المهام للحافظة' : 'Tasks copied to clipboard');
+                }
+            }
+        };
+
+        // Start app when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() { window.app.init(); });
+        } else {
+            window.app.init();
+        }
     </script>
 </body>
 </html>
